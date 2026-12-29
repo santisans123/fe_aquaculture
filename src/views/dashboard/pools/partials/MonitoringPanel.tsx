@@ -51,6 +51,17 @@ function MonitoringPanel(props: IMonitoringPanel) {
     const [isChartView, setChartView] = useState(true);
     const [isRealTime, setIsRealTime] = useState(false); // ✅ Toggle untuk mode real-time
 
+    const handleOpenPrediction = () => {
+        if (typeof window === "undefined") return;
+        const payload = {
+            poolId: props.poolId,
+            startDate,
+            endDate,
+            records,
+        };
+        sessionStorage.setItem("prediction_cache", JSON.stringify(payload));
+    };
+
     const getTodayMonitoring = async () => {
         const allMonitoring = await Monitoring.getTodayMonitoring({
             isNotify: false,
@@ -257,8 +268,9 @@ function MonitoringPanel(props: IMonitoringPanel) {
 
                         {/* Tombol Buka Prediksi (Primary Orange/Rounded) */}
                         <Link href={"/dashboard/prediction/" + props.poolId} legacyBehavior>
-                             <Button
+                            <Button
                                 className="rounded-xl bg-amber-600 text-white hover:!bg-amber-500 hover:!text-white font-semibold flex items-center justify-center gap-1"
+                                onClick={handleOpenPrediction}
                             >
                                 <BulbOutlined /> Buka Prediksi
                             </Button>

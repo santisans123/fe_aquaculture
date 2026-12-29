@@ -1,4 +1,4 @@
-type Degrees = { baik: number; normal: number; buruk: number; sangat_buruk: number };
+type Degrees = { good: number; normal: number; bad: number; very_bad: number };
 
 function mean(arr: number[]) {
   if (!arr.length) return 0;
@@ -28,7 +28,7 @@ function tri(x: number, a: number, b: number, c: number) {
 export function classifyFuzzy(predicted: number, history: number[]) {
   // If no history, use basic thresholds
   if (!history || history.length === 0) {
-    const degrees: Degrees = { baik: 0, normal: 0, buruk: 0, sangat_buruk: 0 };
+    const degrees: Degrees = { good: 0, normal: 0, bad: 0, very_bad: 0 };
     // fallback: everything normal
     degrees.normal = 1;
     return { label: "normal", degrees };
@@ -38,32 +38,32 @@ export function classifyFuzzy(predicted: number, history: number[]) {
   const s = std(history) || 1;
 
   // define fuzzy support using mean and std
-  // baik: centered at mean, narrow (±0.5*s)
-  const a_baik = m - 1.5 * s;
-  const b_baik = m;
-  const c_baik = m + 1.5 * s;
+  // good: centered at mean, narrow (±0.5*s)
+  const a_good = m - 1.5 * s;
+  const b_good = m;
+  const c_good = m + 1.5 * s;
 
   // normal: wider than baik
   const a_normal = m - 3 * s;
   const b_normal = m;
   const c_normal = m + 3 * s;
 
-  // buruk: values far from mean (either side)
-  // We'll treat buruk left/right combined using absolute distance
+  // bad: values far from mean (either side)
+  // We'll treat bad left/right combined using absolute distance
   const dist = Math.abs(predicted - m);
 
-  // sangat buruk: extreme deviations > 3*s
-  const sangatBurukDegree = clamp((dist - 3 * s) / (4 * s || 1));
+  // very bad: extreme deviations > 3*s
+  const veryBadDegree = clamp((dist - 3 * s) / (4 * s || 1));
 
-  const baikDeg = tri(predicted, a_baik, b_baik, c_baik);
+  const goodDeg = tri(predicted, a_good, b_good, c_good);
   const normalDeg = tri(predicted, a_normal, b_normal, c_normal);
-  const burukDeg = clamp(Math.max(0, 1 - normalDeg));
+  const badDeg = clamp(Math.max(0, 1 - normalDeg));
 
   const degrees: Degrees = {
-    baik: Number(baikDeg),
+    good: Number(goodDeg),
     normal: Number(normalDeg),
-    buruk: Number(burukDeg),
-    sangat_buruk: Number(sangatBurukDegree),
+    bad: Number(badDeg),
+    very_bad: Number(veryBadDegree),
   };
 
   // pick the highest degree label

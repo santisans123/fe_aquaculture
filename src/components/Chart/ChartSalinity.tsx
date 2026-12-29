@@ -1,5 +1,6 @@
 // components/Chart.tsx
 import React from 'react';
+import dayjs from 'dayjs';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -30,12 +31,15 @@ interface ChartProps {
       salinity: number[];
       temperature: number[];
     };
+    forecastDates?: string[];
   };
 }
 
 const ChartAcidicity: React.FC<ChartProps> = ({ data }) => {
   const chartData = {
-    labels: data.predicted.salinity.map((_, index) => `Point ${index + 1}`),
+    labels: data.predicted.salinity.map((_, index) =>
+      data.forecastDates?.[index] ? dayjs(data.forecastDates[index]).format('DD MMM') : `Point ${index + 1}`
+    ),
     datasets: [
       {
         label: 'Predicted Salinity',
